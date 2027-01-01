@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import type { SayButtons } from '../editor/controller';
+import catPng from '../../cat.png';
+import catGif from '../../cat.gif';
 
 export interface CatMessage {
   text: string;
@@ -118,7 +120,7 @@ export function CatWidget({ msg, closed, talking, onToggle }: Props) {
         onClick={onClick}
       >
         <img
-          src={talking ? 'cat.gif' : 'cat.png'}
+          src={talking ? catGif : catPng}
           alt="Black cat, your writing teacher"
         />
       </button>
