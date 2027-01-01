@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScriptStart</title>
+<meta name="claude:search" content="A screenwriting editor for beginners that teaches screenplay format while you write. A black cat gives lessons and hints, and a green vintage typewriter types along. Glassy panels, typewriter font, PDF, Final Draft and Fountain export.">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#161a22;--paper:#fbf8ef;--glass:rgba(255,255,255,.42);--edge:rgba(255,255,255,.7);--a:#bfe3cf;--b:#8fb6c4;--c:#e9e2c8;--text:#132a24}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:rgba(20,34,48,.5);--edge:rgba(190,230,215,.2);--a:#0d2b25;--b:#101d38;--c:#1c4a3b;--text:#e8f0e6}}
+:root[data-theme=dark]{--glass:rgba(20,34,48,.5);--edge:rgba(190,230,215,.2);--a:#0d2b25;--b:#101d38;--c:#1c4a3b;--text:#e8f0e6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Special Elite','Courier New',monospace;color:var(--text);background:radial-gradient(circle at 12% 15%,var(--c),transparent 45%),radial-gradient(circle at 88% 80%,var(--b),transparent 55%),var(--a);background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:18px;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 36px #0a1c2433;padding:12px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:9px;padding:6px 10px}
+button{cursor:pointer}:focus-visible{outline:2px solid #2f8f68}
+header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px}
+header b{font-size:1.3rem}#title{flex:1;min-width:100px}
+main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;padding:0 10px 150px;align-items:start}
+#bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
+#bg.on:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,22,.4),rgba(8,16,22,.18))}
+aside{position:sticky;top:10px;display:grid;gap:12px}
+#tw{width:100%;border-radius:12px;display:block}
+#page{background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 20px 60px #0005;width:100%;max-width:816px;min-height:1056px;margin:auto;padding:96px 9% 96px 13%;font-size:16px;line-height:1.2;container-type:inline-size}
+#lines{width:60ch;max-width:100%}
+.l{outline:0;min-height:1.2em;margin-top:1.2em;white-space:pre-wrap;overflow-wrap:break-word;position:relative}
+.l:empty:before{content:attr(data-ph);opacity:.35;text-transform:none}
+.scene_heading,.character,.transition{text-transform:uppercase}
+.character{margin-left:36.7%}.parenthetical{margin-left:26.7%;max-width:25ch;margin-top:0}.dialogue{margin-left:16.7%;max-width:35ch;margin-top:0}.transition{text-align:right}
+#cat{height:100%;width:auto;max-width:100%;display:block;pointer-events:none}
+#pet{position:fixed;right:var(--pr,14px);bottom:var(--pb,14px);z-index:6;width:min(300px,calc(100vw - 28px));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#pet.closed #say{display:none}
+#pet .g{width:100%;max-height:54vh;overflow:auto}
+#petbtn{width:112px;height:112px;padding:7px;border-radius:50%;background:var(--glass);border:1px solid var(--edge);line-height:0;cursor:grab;touch-action:none;box-shadow:0 10px 26px #0a1c2455;display:grid;place-items:center}
+#petbtn:active{cursor:grabbing}
+#say p{margin:4px 0 8px;line-height:1.4}
+#bgp{position:fixed;right:10px;top:58px;width:min(320px,92vw);z-index:10;display:grid;gap:8px}
+#bgp[hidden]{display:none}
+#bgp small{opacity:.8}
+#bgp input{width:100%}
+#scenes div{padding:6px;border-bottom:1px solid var(--edge);cursor:grab}#scenes small{display:block;opacity:.75}
+#learn{position:fixed;right:10px;top:10px;bottom:10px;width:min(360px,92vw);overflow:auto;z-index:9}
+#learn[hidden]{display:none}textarea{width:100%}
+@media(max-width:1100px){main{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static}#page{padding:36px 18px;font-size:14px;min-height:70vh}#tw{max-width:180px;margin:auto}#petbtn{width:84px;height:84px}#pet .g{max-height:42vh}}
+@media(max-width:520px){header{gap:6px}#count,#saved{font-size:.85rem}}
+</style></head><body>
+<div id="bg" aria-hidden="true"></div>
+<header class="g"><b>ScriptStart</b><input id="title" aria-label="Script title">
+<select id="type" aria-label="Line type"></select><span id="names"></span>
+<span id="count"></span><span id="saved">Saved</span>
+<select id="exp" aria-label="Export"><option value="">Export</option><option value="pdf">PDF</option><option value="fdx">Final Draft</option><option value="fountain">Fountain</option><option value="json">JSON</option></select>
+<button id="ex">Practice</button><button id="bgb" aria-label="Change the background">BG</button><button id="help" aria-label="Open lessons">?</button></header>
+<main>
+<aside><div class="g"><img id="tw" src="typewriter.png" alt="Green vintage typewriter"></div><div class="g"><strong>Scenes</strong><div id="scenes"></div></div></aside>
+<div id="page"><div id="lines"></div></div>
+</main>
+<div id="pet" class="closed"><div id="say" class="g" aria-live="polite"></div><button id="petbtn" aria-label="Show or hide the cat teacher"><img id="cat" src="cat.png" alt="Black cat, your writing teacher"></button></div>
+<div id="bgp" class="g" hidden>
+<button id="bgx">Close</button>
+<strong>Your own background</strong>
+<input type="file" id="bgf" accept="image/*" aria-label="Choose a background image">
+<input id="bgu" placeholder="https://… image address" aria-label="Background image URL">
+<span><button id="bgo">Use URL</button> <button id="bgr">Reset</button></span>
+<small id="bgs">Covers the screen, saved on this device.</small>
+</div>
+<div id="learn" class="g" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),TY=['scene_heading','action','character','parenthetical','dialogue','transition'];
+const PH={scene_heading:'INT. LOCATION - DAY',action:'What we see…',character:'NAME',parenthetical:'(beat)',dialogue:'What they say…',transition:'CUT TO:'};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let doc=get('ss-doc',{version:1,title:'Untitled',elements:[{type:'action',text:''}]}),E=doc.elements,cur=0,step=get('ss-step',null),seen=get('ss-seen',{}),idle,typing,catT,saveT;
+const L=$('#lines'),node=i=>L.children[i],caps=t=>['scene_heading','character','transition'].includes(t);
+$('#type').innerHTML=TY.map(t=>`<option value="${t}">${t.replace('_',' ')}</option>`).join('');
+function caret(i,end=true){const n=node(i);if(!n)return;n.focus();const r=document.createRange();r.selectNodeContents(n);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r);cur=i;bar()}
+function offset(n){const s=getSelection();if(!s.rangeCount)return 0;const r=s.getRangeAt(0).cloneRange();r.selectNodeContents(n);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length}
+function render(){L.textContent='';E.forEach((e,i)=>{const d=document.createElement('div');d.className='l '+e.type;d.contentEditable='plaintext-only';d.textContent=e.text;d.dataset.ph=e.note?'Write the scene here: '+e.note:PH[e.type];d.onfocus=()=>{cur=i;bar()};d.oninput=()=>typed(i);d.onkeydown=ev=>key(ev,i);L.append(d)})}
+function setType(i,t){E[i].type=t;if(caps(t))E[i].text=E[i].text.toUpperCase();node(i).className='l '+t;node(i).dataset.ph=PH[t];bar();changed()}
+function typed(i){const n=node(i),e=E[i];let v=n.textContent.replace(/\n/g,' ');
+ if(/^(int|ext)\.\s/i.test(v)&&e.type!=='scene_heading')setType(i,'scene_heading');
+ else if(/^(cut to:|smash cut to:|fade out\.)$/i.test(v))setType(i,'transition');
+ else if(v.startsWith('(')&&e.type==='dialogue')setType(i,'parenthetical');
+ e.text=caps(e.type)?v.toUpperCase():v;
+ $('#tw').src.endsWith('gif')||($('#tw').src='typewriter.gif');clearTimeout(typing);typing=setTimeout(()=>$('#tw').src='typewriter.png',900);
+ bar();changed()}
+function add(i,t,text=''){E.splice(i,0,{type:t,text});render();caret(i,false);changed()}
+function names(){return[...new Set(E.filter((e,i)=>e.type==='character'&&i!==cur).map(e=>e.text.replace(/\s*\(.*\)/,'').trim()).filter(Boolean))]}
+function key(ev,i){const e=E[i],n=node(i);
+ if(ev.isComposing)return;
+ if(ev.key==='Tab'){ev.preventDefault();const c=['action','character','parenthetical','dialogue'],x=c.indexOf(e.type);setType(i,x<0?'action':c[(x+(ev.shiftKey?3:1))%4])}
+ else if(ev.key==='Enter'){ev.preventDefault();const o=offset(n),t=e.text;
+  if(!t){setType(i,e.type==='action'?'scene_heading':'action');return}
+  if(o<t.length&&o>0){e.text=t.slice(0,o);add(i+1,e.type,t.slice(o))}
+  else{let next={scene_heading:'action',character:'dialogue',parenthetical:'dialogue',dialogue:'action',transition:'scene_heading',action:'action'}[e.type];
+   if(e.type==='action'&&names().includes(t.trim().toUpperCase())){e.text=t.toUpperCase();e.type='character';next='dialogue'}
+   add(i+1,next)}
+  walk()}
+ else if(ev.key==='Backspace'&&i>0&&offset(n)===0&&getSelection().isCollapsed){ev.preventDefault();const len=E[i-1].text.length;E[i-1].text+=e.text;E.splice(i,1);render();caret(i-1);if(len<E[i-1].text.length){const r=getSelection();r.collapse(node(i-1).firstChild,len)}changed()}
+ else if(ev.key==='ArrowUp'&&i>0&&offset(n)===0){ev.preventDefault();caret(i-1)}
+ else if(ev.key==='ArrowDown'&&offset(n)===n.textContent.length&&i<E.length-1){ev.preventDefault();caret(i+1,false)}
+ else if(ev.key==='ArrowRight'&&e.type==='character'&&offset(n)===e.text.length){const m=match();if(m){ev.preventDefault();pick(m[0])}}}
+const match=()=>E[cur].type==='character'?names().filter(x=>x.startsWith(E[cur].text)&&x!==E[cur].text):null;
+function pick(x){E[cur].text=x;node(cur).textContent=x;caret(cur);changed()}
+function paginate(){const pages=[[]],at=[];let y=0,who='',last='';
+ const wrap=(s,w)=>{const out=[''];s.split(' ').forEach(word=>{let k=out.length-1;if(out[k]&&(out[k]+' '+word).length>w){out.push('');k++}out[k]+=(out[k]?' ':'')+word;while(out[k].length>w){out.push(out[k].slice(w));out[k]=out[k].slice(0,w);k++}});return out};
+ const brk=()=>{pages.push([]);y=0},line=(x,s,r)=>{pages.at(-1).push([x,y,s,r]);y++};
+ E.forEach((e,i)=>{if(!e.text){at[i]=pages.length;return}const t=e.type,[x,w]={character:[3.7,33],parenthetical:[3.1,25],dialogue:[2.5,35]}[t]||[1.5,60];
+  let s=caps(t)?e.text.toUpperCase():e.text;
+  if(t==='scene_heading')last='';
+  if(t==='character'){who=s;if(s===last)s+=" (CONT'D)";last=who}
+  const ls=wrap(s,w),speech=t==='dialogue'||t==='parenthetical',gap=y&&!speech?1:0,keep=t==='scene_heading'||t==='character'?2:0;
+  if(!speech&&y+gap+Math.min(ls.length+keep,54)>54)brk();else y+=gap;
+  at[i]=pages.length;
+  ls.forEach(l=>{if(y>=(speech?53:54)){if(speech){line(3.7,'(MORE)');brk();line(3.7,who+" (CONT'D)")}else brk()}t==='transition'?line(7.5,l,1):line(x,l)})});
+ return{pages,at}}
+function bar(){const e=E[cur];if(!e)return;$('#type').value=e.type;const{pages,at}=paginate();$('#count').textContent=`Page ${at[cur]||1} of ~${pages.length}`;
+ const N=$('#names');N.textContent='';(match()||[]).slice(0,3).forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onmousedown=v=>{v.preventDefault();pick(x)};N.append(b)})}
+function scenes(){const S=$('#scenes'),h=E.map((e,i)=>e.type==='scene_heading'?i:-1).filter(i=>i>=0);S.textContent=h.length?'':'Scene headings appear here.';
+ h.forEach((i,k)=>{const d=document.createElement('div');d.textContent=E[i].text||'Untitled scene';if(E[i].note){const s=document.createElement('small');s.textContent=E[i].note;d.append(s)}d.draggable=true;d.tabIndex=0;d.onclick=()=>{caret(i);node(i).scrollIntoView({block:'center'})};
+  d.ondragstart=v=>v.dataTransfer.setData('text',k);d.ondragover=v=>v.preventDefault();
+  d.ondrop=v=>{v.preventDefault();const from=+v.dataTransfer.getData('text');const blocks=h.map((a,j)=>E.slice(a,h[j+1]??E.length));const[m]=blocks.splice(from,1);blocks.splice(k,0,m);E.splice(h[0],E.length,...blocks.flat());render();changed()};S.append(d)})}
+function changed(){scenes();$('#saved').textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(()=>$('#saved').textContent=put('ss-doc',doc)?'Saved':'Not saved: export a copy',300);
+ clearTimeout(idle);idle=setTimeout(()=>{if(step===0)hint('stall','Stuck? Start with where we are. Type INT. or EXT. and a space.')},25000);
+ if(!E.some(e=>e.type==='scene_heading')&&E.filter(e=>e.type==='action'&&e.text).length>=3)hint('noscene','Three action lines and no scene yet. Start an empty line with INT. or EXT. to say where we are.')}
+function say(text,btns=[]){const S=$('#say');S.textContent='';const p=document.createElement('p');p.textContent=text;S.append(p);btns.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;S.append(b,' ')});
+ $('#pet').classList.remove('closed');
+ $('#cat').src='cat.gif';clearTimeout(catT);catT=setTimeout(()=>$('#cat').src='cat.png',5000)}
+const rest=()=>say('I’m here if you need me.',[['Give me a tip',()=>say(tip())]]);
+const tip=()=>({scene_heading:'Where and when: INT. or EXT., the place, then DAY or NIGHT.',action:'Only what we can see or hear, in present tense.',character:'The speaker’s name. Enter takes you to their line.',parenthetical:'A tiny direction, like (beat). Use it rarely.',dialogue:'Write it the way people talk. Short is good.',transition:'CUT TO: or FADE OUT. Most scenes don’t need one.'})[E[cur].type];
+function hint(id,text){if(seen[id]||step>0)return;seen[id]=1;put('ss-seen',seen);say(text,[['Got it',rest]])}
+const STEPS=['','1 of 4. Scene heading = where + when. Start with INT. (inside) or EXT. (outside), then location, then DAY or NIGHT. Press Enter.','2 of 4. Action = what we see. Present tense. Keep it visual, no inner thoughts. Press Enter.','3 of 4. Press Tab for a character name in CAPS, Enter, then dialogue. Tab on the dialogue line gives other types, and ( starts a parenthetical like (beat).','4 of 4. End the scene: type CUT TO: or FADE OUT. on a new line.'];
+function guide(n){step=n;put('ss-step',n);if(n>0&&n<5)say(STEPS[n],[['Stop the guide',()=>{guide(0);rest()}]]);else if(n===5)say('You just wrote your first page. 1 page ≈ 1 minute of film. Turn it into a 3-scene short film?',[['Outline 3 scenes',()=>film([])],['Not now',()=>{guide(0);rest()}]])}
+function walk(){const has=t=>E.some(e=>e.type===t&&e.text.length>2);let n=step;if(n===1&&has('scene_heading'))n=2;else if(n===2&&has('action'))n=3;else if(n===3&&has('character')&&has('dialogue'))n=4;else if(n===4&&has('transition'))n=5;if(n!==step)guide(n)}
+L.addEventListener('input',()=>{if(step===4&&E.some(e=>e.type==='transition'))guide(5)});
+function film(a){const Q=['Who’s your main character, and what do they want?','What gets in the way?','What changes, or what’s the last image?'];if(step)guide(0);
+ say(Q[a.length],[['Next card',()=>{const v=$('#ans').value.trim();if(!v)return;a.push(v);if(a.length<3)return film(a);a.forEach(note=>E.push({type:'scene_heading',text:'INT. ___ - DAY',note},{type:'action',text:'',note}));render();changed();say('Three cards, three scenes. Fill in each place, then write what happens. Beginning, middle, end.',[['Got it',rest]])}]]);
+ const i=document.createElement('textarea');i.id='ans';$('#say p').after(i);i.focus()}
+const LESSONS=[['Scene headings','Say where and when.','INT. LAUNDROMAT - NIGHT'],['Action lines','What we see, present tense.','Maya feeds coins into a silent dryer.'],['Characters and dialogue','Name in caps, speech below.','MAYA\nCome on. Please.'],['Parentheticals','Use sparingly, only when the line could be misread.','(whispering)'],['Transitions','Cuts are assumed, so save these for effect.','CUT TO:'],['Page count','One page is about one minute of screen time.','FADE OUT.'],['Three acts in 60 seconds','Setup: who wants what. Middle: it gets harder. End: something changes.','Maya needs her uniform dry by 6 a.m.'],['What a scene needs','A goal, a conflict and a turn.','The attendant starts locking the doors.'],['Show, don’t tell','Weak: John is sad his dog died. Better: give us something to see.','John fills the dog bowl, then stops.'],['Spoken dialogue','People interrupt, dodge and use fragments.','You’re not… you kept it?'],['The first 10 pages','Show normal life, then break it with the inciting incident.','A letter slides under the door.'],['Index cards','One card per scene: who wants what, what changes.','EXT. BUS STOP - DAWN'],['Revision colors','Productions mark each new draft’s changed pages with a new color. Not in this editor yet.','INT. OFFICE - DAY'],['Exporting','PDF to share, Final Draft or Fountain to keep editing elsewhere.','FADE OUT.']];
+const P=$('#learn');P.innerHTML='<button id="x">Close</button>'+LESSONS.map(([h,b],i)=>`<details><summary>${h}</summary><p>${b}</p><button data-i="${i}">Try it</button></details>`).join('')+'<p>Scratch pad: now type your own line.</p><textarea id="pad" rows="6"></textarea>';
+P.onclick=v=>{const i=v.target.dataset.i;if(i){$('#pad').value=LESSONS[i][2]+'\n';$('#pad').focus()}if(v.target.id==='x'){P.hidden=true;caret(cur)}};
+$('#help').onmousedown=v=>v.preventDefault();$('#help').onclick=()=>P.hidden=!P.hidden;
+const pet=$('#pet');let dg=null,dragged=false;
+$('#petbtn').onpointerdown=e=>{const r=$('#petbtn').getBoundingClientRect();dragged=false;dg={x:e.clientX,y:e.clientY,r:innerWidth-r.right,b:innerHeight-r.bottom};try{$('#petbtn').setPointerCapture(e.pointerId)}catch{}};
+$('#petbtn').onpointermove=e=>{if(!dg)return;const m=Math.max(Math.abs(e.clientX-dg.x),Math.abs(e.clientY-dg.y));if(m<6)return;dragged=true;
+ const b=$('#petbtn').getBoundingClientRect();
+ pet.style.setProperty('--pr',Math.max(0,Math.min(innerWidth-pet.offsetWidth-4,dg.r-(e.clientX-dg.x)))+'px');
+ pet.style.setProperty('--pb',Math.max(0,Math.min(innerHeight-b.height-4,dg.b-(e.clientY-dg.y)))+'px')};
+$('#petbtn').onpointerup=()=>{if(!dg)return;const moved=dragged;dg=null;
+ if(moved)put('ss-pet',{r:pet.style.getPropertyValue('--pr'),b:pet.style.getPropertyValue('--pb')})};
+$('#petbtn').onclick=()=>{if(dragged){dragged=false;return}pet.classList.toggle('closed')};
+const BGK='ss-bg',shrunk=src=>new Promise(res=>{const i=new Image();i.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',.82))}catch{res(null)}};i.onerror=()=>res(null);i.src=src});
+function applyBg(v){$('#bg').style.backgroundImage=v?`url("${v}")`:'';$('#bg').classList.toggle('on',!!v);$('#bgs').textContent=v?'Saved on this device.':'Covers the screen, saved on this device.'}
+const saveBg=v=>{if(put(BGK,v))applyBg(v);else{applyBg('');say('That image is too big to store here. Try a smaller one.')}},
+ useUrl=u=>{const i=new Image();i.onload=()=>saveBg(u);i.onerror=()=>say('That address didn’t load as an image.');i.src=u};
+$('#bgb').onclick=()=>{$('#bgp').hidden=!$('#bgp').hidden;if(!$('#bgp').hidden)$('#bgu').focus()};
+$('#bgx').onclick=()=>{$('#bgp').hidden=true};
+$('#bgo').onclick=()=>{const u=$('#bgu').value.trim();u?useUrl(u):$('#bgs').textContent='Paste an image address first.'};
+$('#bgu').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bgo').click()}};
+$('#bgr').onclick=()=>{try{localStorage.removeItem(BGK)}catch{}applyBg('');$('#bgu').value='';$('#bgs').textContent='Back to the default background.'};
+$('#bgf').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{const s=await shrunk(r.result);s?saveBg(s):say('That image couldn’t be read.')};
+ r.readAsDataURL(f);e.target.value=''};
+const savedPet=get('ss-pet',null);if(savedPet&&/^\d+px$/.test(savedPet.r||'')&&/^\d+px$/.test(savedPet.b||'')){pet.style.setProperty('--pr',savedPet.r);pet.style.setProperty('--pb',savedPet.b)}
+applyBg(get(BGK,''));
+let exN=0;$('#ex').onclick=()=>{const x=[['scene_heading','___. COFFEE SHOP - ___','Fill in both blanks, then press Check.'],['action','John was sad because his dog died.','Your turn: rewrite this so we see he is sad, without saying “sad”.']][exN++%2];add(E.length,x[0],x[1]);const i=E.length-1;
+ say(x[2],[['Check',()=>{const t=E[i]?.text||'';let m;if(x[0]==='scene_heading')m=/^(INT|EXT)\. .+ - (DAY|NIGHT)$/.test(t)&&!t.includes('___')?'Format’s right.':'Use INT. or EXT. at the start and DAY or NIGHT at the end.';else m=/\bsad/i.test(t)?'The word “sad” is still there.':/\b(was|were|had|\w{3,}ed)\b/i.test(t)?'One note: action lines are usually present tense, “John stares” rather than “John stared.”':'No format problems found. I don’t judge the writing itself.';say(m,[['Done',rest]])}]])};
+const real=()=>E.filter(e=>e.text);
+function toF(){let out='Title: '+doc.title+'\n',talk=false;real().forEach(e=>{const t=e.type;let s=e.text;if(t==='dialogue'||t==='parenthetical'){const odd=!talk||(t==='parenthetical')!==/^\(.*\)$/.test(s);out+='\n'+(odd?`[[${t}]]`:'')+s}else{talk=t==='character';out+='\n\n'+({scene_heading:'.',action:'!',character:'@',transition:'>'})[t]+s}if(e.note)out+='\n[[note:'+e.note+']]'});return out+'\n'}
+function fromF(src){const els=[];let title='Untitled';src.split('\n').forEach((s,i)=>{let m;if(!s)return;if(!i&&s.startsWith('Title: '))title=s.slice(7);else if(m=s.match(/^\[\[note:(.*)\]\]$/))els.at(-1).note=m[1];else if(m=s.match(/^\[\[(dialogue|parenthetical)\]\](.*)/))els.push({type:m[1],text:m[2]});else{const t={'.':'scene_heading','!':'action','@':'character','>':'transition'}[s[0]];els.push(t?{type:t,text:s.slice(1)}:{type:/^\(.*\)$/.test(s)?'parenthetical':'dialogue',text:s})}});return{version:1,title,elements:els}}
+const xml=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let dl=null;window.claude?.use('downloads').then(d=>dl=d);
+async function save(ext,data){const filename=(doc.title.replace(/[^\w-]+/g,'_')||'script')+'.'+ext;try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}catch{say('The download didn’t go through. Try exporting again.')}}
+$('#exp').onchange=v=>{const k=v.target.value;v.target.value='';
+ if(k==='json')save(k,JSON.stringify({...doc,elements:real()},null,2));
+ if(k==='fountain'){const f=toF(),ok=JSON.stringify(fromF(f).elements)===JSON.stringify(real());save(k,f);if(!ok)say('Some formatting may not survive in Fountain. Keep a JSON copy too.')}
+ if(k==='fdx')save(k,'<?xml version="1.0" encoding="UTF-8"?>\n<FinalDraft DocumentType="Script" Template="No" Version="1"><Content>'+real().map(e=>`<Paragraph Type="${e.type.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')}"><Text>${xml(e.text)}</Text></Paragraph>`).join('')+'</Content></FinalDraft>');
+ if(k==='pdf'){if(!window.jspdf)return say('The PDF tool didn’t load. Reload and try again.');const p=new jspdf.jsPDF({unit:'in',format:'letter'});p.setFont('courier');p.setFontSize(12);paginate().pages.forEach((pg,n)=>{if(n){p.addPage();p.text(n+1+'.',7.5,.6,{align:'right'})}pg.forEach(([x,y,s,r])=>p.text(s,x,1.15+y/6,r?{align:'right'}:{}))});save(k,p.output('blob'))}};
+$('#type').onchange=v=>{setType(cur,v.target.value);node(cur).textContent=E[cur].text;caret(cur)};
+$('#title').value=doc.title;$('#title').oninput=v=>{doc.title=v.target.value;changed()};
+render();scenes();caret(E.length-1);
+if(step===null&&!E.some(e=>e.text))say('New here? Let’s write a 1-page scene in 5 minutes.',[['Start',()=>{guide(1);setType(cur,'scene_heading');caret(cur)}],['Just let me write',()=>{guide(0);rest();caret(cur)}]]);else step?guide(step):rest();
+</script></body></html>
